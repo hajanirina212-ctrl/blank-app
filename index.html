@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Varotra</title>
+<meta name="theme-color" content="#b5652b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--ink:#2b2118;--muted:#7a6a5a;--line:#e6dccf;--acc:#b5652b;--acc2:#8a4a1c;--ok:#2f7d4a;--warn:#c0841a;--bad:#b23a3a;--blue:#2d6aa3;--chip:#efe6da}
+[data-theme=dark]{--bg:#1b1612;--card:#26201b;--ink:#f3ebe1;--muted:#b3a393;--line:#3a3129;--acc:#e08a4a;--acc2:#f0a76e;--chip:#332a22}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 8px) 12px 96px}
+header{display:flex;align-items:center;gap:8px;padding:6px 2px 12px}
+header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.ib{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:110px;border:0;background:none;color:var(--muted);padding:9px 2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+nav button b{display:block;font-size:20px;line-height:1.1}
+nav button.on{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:20px;padding:6px 11px;font-size:13px;white-space:nowrap;font-weight:600}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px;font-size:16px;font-family:inherit}
+label.f{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.03em}
+.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px;background:var(--acc);color:#fff;white-space:nowrap}
+.btn.sec{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.btn.bad{background:var(--bad)}
+.btn.wa{background:#1f9e55}
+.btn.sm{padding:8px 10px;font-size:13px;border-radius:10px}
+.full{width:100%}
+.o-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.o-name{font-weight:700;font-size:16px}
+.o-sub{color:var(--muted);font-size:13px}
+.o-tot{font-weight:800;font-size:16px;white-space:nowrap;text-align:right}
+.st{display:inline-block;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.st-new{background:#e8eef7;color:var(--blue)}.st-conf{background:#f6ecd8;color:var(--warn)}.st-ship{background:#efe3f3;color:#7b3f95}.st-done{background:#e2f1e7;color:var(--ok)}.st-cancel{background:#f5e1e1;color:var(--bad)}
+.pay{font-size:12px;font-weight:700;white-space:nowrap}.pay.y{color:var(--ok)}.pay.n{color:var(--bad)}
+.o-act{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.items .it{display:grid;grid-template-columns:1fr 58px 96px 34px;gap:6px;margin-bottom:6px}
+.x{border:1px solid var(--line);background:var(--card);color:var(--bad);border-radius:10px;font-weight:800}
+.sum{display:flex;justify-content:space-between;padding:4px 0}
+.sum.big{font-size:18px;font-weight:800;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.kpi span{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.kpi b{font-size:18px;white-space:nowrap}
+h2{font-size:15px;margin:14px 2px 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+.zrow{display:grid;grid-template-columns:1fr 100px 34px;gap:6px;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:90%}
+.inv-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#invSheet{background:#fff;color:#111;border:1px solid #ccc;border-radius:6px;padding:18px 16px;font-size:13px;line-height:1.4}
+#invSheet .ih{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #111;padding-bottom:10px}
+#invSheet .shop{font-size:18px;font-weight:800}
+#invSheet .ttl{font-size:20px;font-weight:800;letter-spacing:.05em;text-align:right}
+#invSheet .mut{color:#444}
+#invSheet .blk{margin:12px 0}
+#invSheet table{width:100%;border-collapse:collapse;margin-top:6px}
+#invSheet th,#invSheet td{border-bottom:1px solid #bbb;padding:6px 4px;text-align:left;vertical-align:top}
+#invSheet th{font-size:11px;text-transform:uppercase;border-bottom:1.5px solid #111}
+#invSheet .n{text-align:right;white-space:nowrap}
+#invSheet tr.tot td{border-bottom:0;border-top:2px solid #111;font-weight:800;font-size:15px}
+#invSheet .words{border:1px solid #111;padding:8px;margin-top:10px}
+#invSheet .stamp{display:inline-block;border:2px solid #111;padding:2px 10px;font-weight:800;letter-spacing:.05em;margin-top:4px}
+#invSheet .foot{margin-top:16px;border-top:1px solid #bbb;padding-top:8px;text-align:center;font-size:12px;color:#444}
+@media print{@page{size:A4;margin:14mm}html,body{background:#fff!important}body *{visibility:hidden}#invSheet,#invSheet *{visibility:visible}#invSheet{position:absolute;left:0;top:0;width:100%;border:0;padding:0;font-size:12pt}nav,header,.inv-bar,.toast{display:none!important}#app{padding:0}}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{flex:1}
+.seg input{display:none}
+.seg span{display:block;text-align:center;border:1px solid var(--line);border-radius:10px;padding:9px 4px;font-weight:700;font-size:13px;background:var(--chip);white-space:nowrap}
+.seg input:checked+span{background:var(--acc);color:#fff;border-color:var(--acc)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1><span id="shopName">Varotra</span><small id="hdrSub"></small></h1>
+    <button class="ib" id="langBtn">MG</button>
+    <button class="ib" id="themeBtn" style="min-width:40px">☾</button>
+  </header>
+
+  <section id="v-list">
+    <div class="row" style="margin-bottom:8px">
+      <input id="q" class="grow" type="search">
+      <input id="listDate" type="date" style="width:150px">
+    </div>
+    <button class="btn sec sm full" id="pasteBtn" data-t="paste" style="margin-bottom:8px"></button>
+    <div class="card" id="pasteBox" hidden>
+      <textarea id="pasteTxt" rows="4"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sm grow" id="pasteGo" data-t="pasteGo"></button><button class="btn sec sm" id="pasteX" data-t="back"></button></div>
+      <p class="note" data-t="pasteNote"></p>
+    </div>
+    <div class="chips" id="stChips"></div>
+    <div id="orders"></div>
+  </section>
+
+  <section id="v-form" hidden>
+    <div class="card">
+      <label class="f" data-t="client"></label><input id="fClient" autocomplete="off">
+      <label class="f" data-t="tel"></label><input id="fTel" type="tel" inputmode="tel" placeholder="034 00 000 00">
+      <label class="f" data-t="zone"></label><select id="fZone"></select>
+      <label class="f" data-t="items"></label>
+      <div class="items" id="fItems"></div>
+      <button class="btn sec sm" id="addItem" data-t="addItem"></button>
+      <label class="f" data-t="livreur"></label><select id="fLiv"></select>
+      <label class="f" data-t="payment"></label>
+      <div class="seg" id="fPay"></div>
+      <div id="refWrap"><label class="f" data-t="ref"></label><input id="fRef" autocomplete="off"></div>
+      <label class="f" data-t="status"></label><select id="fStatus"></select>
+      <label class="row" style="margin-top:10px;font-weight:600"><input type="checkbox" id="fPaid" style="width:22px;height:22px"> <span data-t="paid"></span></label>
+    </div>
+    <div class="card">
+      <div class="sum"><span data-t="subtotal"></span><b id="sSub">0 Ar</b></div>
+      <div class="sum"><span data-t="fee"></span><b id="sFee">0 Ar</b></div>
+      <div class="sum big"><span data-t="total"></span><span id="sTot">0 Ar</span></div>
+    </div>
+    <div class="row">
+      <button class="btn grow" id="saveBtn" data-t="save"></button>
+      <button class="btn sec" id="cancelBtn" data-t="back"></button>
+    </div>
+    <button class="btn bad full" id="delBtn" style="margin-top:10px" data-t="del" hidden></button>
+  </section>
+
+  <section id="v-report" hidden>
+    <input id="repDate" type="date" style="margin-bottom:10px">
+    <div class="kpis" id="kpis"></div>
+    <h2 data-t="byLivreur"></h2>
+    <div id="byLiv"></div>
+    <h2 data-t="mobile"></h2>
+    <div id="mmList"></div>
+    <h2 data-t="top"></h2>
+    <div id="topList"></div>
+  </section>
+
+  <section id="v-inv" hidden>
+    <div class="inv-bar"><button class="btn sm" id="invPrint" data-t="invPrint"></button><a class="btn wa sm" id="invWa" target="_blank" rel="noopener" style="text-decoration:none" data-t="wa"></a><button class="btn sec sm" id="invBack" data-t="back"></button></div>
+    <div id="invSheet"></div>
+    <p class="note" data-t="invNote"></p>
+  </section>
+
+  <section id="v-fu" hidden>
+    <p class="note" data-t="fuNote" style="margin:0 2px 10px"></p>
+    <div id="fuList"></div>
+  </section>
+
+  <section id="v-set" hidden>
+    <div class="card">
+      <label class="f" data-t="shop"></label><input id="sShop">
+      <label class="f" data-t="sAddr"></label><input id="sAddr" placeholder="Lot …, Antananarivo">
+      <label class="f" data-t="sTel"></label><input id="sTel" type="tel" inputmode="tel">
+      <div class="row"><div class="grow"><label class="f">NIF</label><input id="sNif"></div><div class="grow"><label class="f">STAT</label><input id="sStat"></div></div>
+      <label class="f" data-t="sFoot"></label><input id="sFoot">
+      <label class="f" data-t="zones"></label>
+      <div id="zones"></div>
+      <button class="btn sec sm" id="addZone" data-t="addZone"></button>
+      <p class="note" data-t="zoneNote"></p>
+      <label class="f" data-t="livreurs"></label>
+      <input id="sLiv">
+      <p class="note" data-t="livNote"></p>
+      <label class="row" style="margin-top:10px;font-weight:600"><input type="checkbox" id="sKeep" style="width:22px;height:22px"> <span data-t="keepFee"></span></label>
+      <button class="btn full" id="saveSet" style="margin-top:12px" data-t="save"></button>
+    </div>
+    <div class="card">
+      <label class="f" data-t="linkT"></label>
+      <p class="note" data-t="linkNote"></p>
+      <label class="f" data-t="waShop"></label><input id="sWa" type="tel" inputmode="tel" placeholder="034 00 000 00">
+      <label class="f" data-t="products"></label><textarea id="sProd" rows="5"></textarea>
+      <p class="note" data-t="prodNote"></p>
+      <div class="row" style="flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="linkCopy" data-t="linkCopy"></button><a class="btn sec sm" id="linkTest" target="_blank" rel="noopener" style="text-decoration:none" data-t="linkTest"></a></div>
+      <input id="linkOut" readonly style="margin-top:8px;font-size:13px">
+    </div>
+    <div class="card">
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn sec sm" id="demoBtn" data-t="demo"></button>
+        <button class="btn sec sm" id="expBtn" data-t="export"></button>
+        <button class="btn sec sm" id="impBtn" data-t="import"></button>
+        <input type="file" id="impFile" accept="application/json" hidden>
+      </div>
+      <p class="note" data-t="offline"></p>
+    </div>
+  </section>
+</div>
+<nav>
+  <button data-v="list" class="on"><b>☰</b><span data-t="nOrders"></span></button>
+  <button data-v="new"><b>＋</b><span data-t="nNew"></span></button>
+  <button data-v="fu"><b>↻</b><span id="fuNav"></span></button>
+  <button data-v="report"><b>Σ</b><span data-t="nReport"></span></button>
+  <button data-v="set"><b>⚙</b><span data-t="nSet"></span></button>
+</nav>
+<script>
+(function(){
+"use strict";
+var store={p:"vr-",get:function(k,d){try{var v=localStorage.getItem(this.p+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(this.p+k,JSON.stringify(v))}catch(e){}}};
+
+var T={
+fr:{nOrders:"Commandes",nNew:"Nouvelle",nReport:"Bilan",nSet:"Réglages",search:"Rechercher nom ou numéro",all:"Toutes",
+client:"Cliente / client",tel:"Téléphone",zone:"Zone de livraison",items:"Articles",addItem:"+ Ajouter un article",itemName:"Article",qty:"Qté",price:"Prix",
+livreur:"Livreur",none:"— Aucun —",payment:"Paiement",ref:"Référence Mobile Money",status:"Statut",paid:"Payé",unpaid:"Non payé",
+subtotal:"Articles",fee:"Frais de livraison",total:"Total",save:"Enregistrer",back:"Retour",del:"Supprimer la commande",
+s_new:"Nouvelle",s_conf:"Confirmée",s_ship:"En livraison",s_done:"Livrée",s_cancel:"Annulée",
+p_cash:"Espèces",p_mvola:"MVola",p_orange:"Orange Money",p_airtel:"Airtel Money",
+next_conf:"Confirmer",next_ship:"Expédier",next_done:"Livrée ✓",markPaid:"Marquer payé",wa:"WhatsApp",
+empty:"Aucune commande pour ce jour.",emptyHint:"Touchez ＋ pour en ajouter une, ou chargez l'exemple dans Réglages.",
+k_orders:"Commandes",k_sales:"Total vendu",k_paid:"Encaissé",k_left:"Reste à encaisser",k_fees:"Frais de livraison",k_cancel:"Annulées",
+byLivreur:"Ce que chaque livreur doit rendre",mobile:"Paiements Mobile Money",top:"Articles les plus vendus",
+delivered:"livrée(s)",toReturn:"À rendre",inProgress:"en cours",noRef:"sans référence !",nothing:"Rien pour ce jour.",
+shop:"Nom de la boutique",zones:"Zones et frais de livraison (Ar)",addZone:"+ Ajouter une zone",zoneNote:"Montants d'exemple : remplacez-les par vos vrais tarifs.",
+livreurs:"Livreurs",livNote:"Séparez les noms par des virgules.",keepFee:"Le livreur garde les frais de livraison",
+demo:"Charger l'exemple",export:"Exporter",import:"Importer",offline:"Vos données restent sur ce téléphone. L'appli fonctionne sans internet. Pensez à exporter une sauvegarde de temps en temps.",
+saved:"Enregistré",deleted:"Supprimée",needClient:"Indiquez le nom et au moins un article.",tapAgain:"Touchez encore pour confirmer",invoice:"Facture",invPrint:"Imprimer / PDF",invNote:"Sur téléphone : Imprimer / PDF, puis « Enregistrer en PDF » pour l'envoyer ou l'imprimer plus tard. La facture est toujours rédigée en français.",
+sAddr:"Adresse de la boutique",sTel:"Téléphone de la boutique",sFoot:"Mention en bas de facture",nFu:"Relances",
+paste:"Coller une commande WhatsApp",pasteGo:"Créer la commande",pasteNote:"Dans WhatsApp, appuyez longuement sur le message de la cliente, Copier, puis collez-le ici.",pasteBad:"Aucun code de commande trouvé dans ce texte.",pasteDup:"Cette commande est déjà importée.",pasteOk:"Commande importée",
+fuNote:"Chaque jour, les clientes à recontacter : satisfaction 2 jours après la livraison, nouvelle offre 30 jours après. Touchez WhatsApp, le message est déjà écrit.",fuSat:"Satisfaction",fuRe:"Nouvelle offre",fuDays:"jours depuis la livraison",fuSkip:"Ignorer",fuNone:"Personne à relancer aujourd'hui.",
+linkT:"Lien de commande pour vos clientes",linkNote:"Publiez ce lien sur votre page ou dans vos réponses automatiques. La cliente choisit ses articles, et sa commande vous arrive sur WhatsApp avec un code : collez-la dans Varotra, plus rien à recopier.",
+waShop:"Numéro WhatsApp de la boutique",products:"Articles (un par ligne : nom ; prix)",prodNote:"Exemple : Robe pagne ; 35000",linkCopy:"Copier mon lien",linkTest:"Tester",linkCopied:"Lien copié",linkNeed:"Indiquez le numéro WhatsApp et au moins un article.",
+confirmDemo:"Remplacer les données par l'exemple ?",imported:"Données importées",badFile:"Fichier invalide",today:"Aujourd'hui",
+fuMsg:function(k,o,s){return k==="sat"?"Bonjour "+o.client+", c'est "+s.shop+". Votre commande ("+o.items.map(function(i){return i.name}).join(", ")+") vous convient-elle ? Si la taille ou l'article pose problème, répondez-nous ici, on s'en occupe. Misaotra !":"Bonjour "+o.client+" ! Cela fait un mois depuis votre commande chez "+s.shop+". Nous avons de nouveaux arrivages : voulez-vous que je vous envoie les photos ?"},
+msg:function(o,s){return "Bonjour "+o.client+", merci pour votre commande chez "+s.shop+" :\n"+lines(o)+"\nLivraison ("+zname(o)+") : "+ar(o.fee)+"\nTotal : "+ar(total(o))+"\nPaiement : "+t("p_"+o.pay)+(o.paid?" (reçu, merci)":"")+"\nNotre livreur vous appellera avant de passer. Misaotra !"}},
+mg:{nOrders:"Kaomandy",nNew:"Vaovao",nReport:"Tatitra",nSet:"Fikirana",search:"Hitady anarana na laharana",all:"Rehetra",
+client:"Mpanjifa",tel:"Finday",zone:"Faritra fandefasana",items:"Entana",addItem:"+ Hanampy entana",itemName:"Entana",qty:"Isa",price:"Vidiny",
+livreur:"Mpitondra entana",none:"— Tsy misy —",payment:"Fandoavana",ref:"Laharan'ny Mobile Money",status:"Toe-javatra",paid:"Voaloa",unpaid:"Tsy voaloa",
+subtotal:"Entana",fee:"Saran'ny fandefasana",total:"Totaliny",save:"Tehirizina",back:"Hiverina",del:"Hamafa ny kaomandy",
+s_new:"Vaovao",s_conf:"Voamarina",s_ship:"Eny an-dalana",s_done:"Tonga",s_cancel:"Nofoanana",
+p_cash:"Vola an-tanana",p_mvola:"MVola",p_orange:"Orange Money",p_airtel:"Airtel Money",
+next_conf:"Hamarino",next_ship:"Alefa",next_done:"Tonga ✓",markPaid:"Voaloa",wa:"WhatsApp",
+empty:"Tsy misy kaomandy amin'ity andro ity.",emptyHint:"Tsindrio ＋ hanampiana, na alaivo ny ohatra ao amin'ny Fikirana.",
+k_orders:"Kaomandy",k_sales:"Vola nivarotana",k_paid:"Vola voaray",k_left:"Mbola tsy voaray",k_fees:"Saran'ny fandefasana",k_cancel:"Nofoanana",
+byLivreur:"Vola haverin'ny mpitondra entana tsirairay",mobile:"Fandoavana Mobile Money",top:"Entana be mpividy indrindra",
+delivered:"tonga",toReturn:"Haverina",inProgress:"mbola eny an-dalana",noRef:"tsy misy laharana !",nothing:"Tsy misy amin'ity andro ity.",
+shop:"Anaran'ny fivarotana",zones:"Faritra sy saran'ny fandefasana (Ar)",addZone:"+ Hanampy faritra",zoneNote:"Ohatra ihany ireo vidiny ireo : soloy ny tena vidinao.",
+livreurs:"Mpitondra entana",livNote:"Sarahana amin'ny faingo ny anarana.",keepFee:"Ny mpitondra entana no mitazona ny saran'ny fandefasana",
+demo:"Haka ohatra",export:"Hamoaka",import:"Hampiditra",offline:"Eto amin'ity finday ity ihany ny angonao. Mandeha na tsy misy internet aza. Mamoaha tahiry indraindray.",
+saved:"Voatahiry",deleted:"Voafafa",needClient:"Ampidiro ny anarana sy entana iray farafahakeliny.",tapAgain:"Tsindrio indray hanamafisana",invoice:"Faktiora",invPrint:"Atonta / PDF",invNote:"Amin'ny finday : Atonta / PDF, dia « Enregistrer en PDF » handefasana na hanontana azy any aoriana. Amin'ny teny frantsay foana ny faktiora.",
+sAddr:"Adiresin'ny fivarotana",sTel:"Findain'ny fivarotana",sFoot:"Soratra eo ambanin'ny faktiora",nFu:"Fanarahana",
+paste:"Hametaka kaomandy WhatsApp",pasteGo:"Hamorona ny kaomandy",pasteNote:"Ao amin'ny WhatsApp, tsindrio ela ny hafatry ny mpanjifa, Copier, dia apetaho eto.",pasteBad:"Tsy misy kaodin'ny kaomandy amin'ity soratra ity.",pasteDup:"Efa nampidirina ity kaomandy ity.",pasteOk:"Voaray ny kaomandy",
+fuNote:"Isan'andro, ireo mpanjifa tokony hiresahana : fahafaham-po 2 andro aorian'ny fandefasana, tolotra vaovao 30 andro aorian'izay. Tsindrio WhatsApp, efa voasoratra ny hafatra.",fuSat:"Fahafaham-po",fuRe:"Tolotra vaovao",fuDays:"andro taorian'ny fandefasana",fuSkip:"Avelao",fuNone:"Tsy misy olona hiresahana androany.",
+linkT:"Rohy hanafarana ho an'ny mpanjifa",linkNote:"Apetraho amin'ny pejinao na amin'ny valiny mandeha ho azy ity rohy ity. Mifidy entana ny mpanjifa, ary tonga aminao amin'ny WhatsApp miaraka amin'ny kaody ny kaomandiny : apetaho ao amin'ny Varotra fotsiny.",
+waShop:"Laharana WhatsApp an'ny fivarotana",products:"Entana (iray isaky ny andalana : anarana ; vidiny)",prodNote:"Ohatra : Robe pagne ; 35000",linkCopy:"Adikao ny rohiko",linkTest:"Andramo",linkCopied:"Voadika ny rohy",linkNeed:"Ampidiro ny laharana WhatsApp sy entana iray farafahakeliny.",
+confirmDemo:"Hosoloina ohatra ve ny angona ?",imported:"Voafidy ny angona",badFile:"Rakitra tsy mety",today:"Androany",
+fuMsg:function(k,o,s){return k==="sat"?"Salama "+o.client+", "+s.shop+" ity. Mety aminao ve ny entana nalainao ("+o.items.map(function(i){return i.name}).join(", ")+") ? Raha misy olana amin'ny habe na ny entana, valio eto fotsiny fa hikarakarainay. Misaotra !":"Salama "+o.client+" ! Iray volana izao taorian'ny kaomandinao tao amin'ny "+s.shop+". Manana entana vaovao izahay : tianao halefa aminao ve ny sary ?"},
+msg:function(o,s){return "Salama "+o.client+", misaotra tamin'ny kaomandy nataonao tao amin'ny "+s.shop+" :\n"+lines(o)+"\nFandefasana ("+zname(o)+") : "+ar(o.fee)+"\nTotaliny : "+ar(total(o))+"\nFandoavana : "+t("p_"+o.pay)+(o.paid?" (voaray, misaotra)":"")+"\nHiantso anao aloha ny mpitondra entana. Misaotra betsaka !"}}
+};
+var ST=["new","conf","ship","done","cancel"],PAYS=["cash","mvola","orange","airtel"];
+var DEF={shop:"Ma boutique",lang:"fr",keepFee:true,livreurs:["Livreur 1","Livreur 2"],
+zones:[{id:"z1",name:"Centre-ville",fee:3000},{id:"z2",name:"Proche",fee:4000},{id:"z3",name:"Périphérie",fee:6000},{id:"z4",name:"Province (coopérative)",fee:10000}]};
+var S=store.get("settings",null)||JSON.parse(JSON.stringify(DEF));
+var O=store.get("orders",[]);
+var view="list",filt="all",editId=null,draft=null;
+
+function t(k){var v=T[S.lang][k];return v==null?(T.fr[k]==null?k:T.fr[k]):v}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function ar(n){n=Math.round(Number(n)||0);return String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ").replace(/^/,n<0?"-":"")+" Ar"}
+function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function sub(o){return o.items.reduce(function(a,i){return a+(Number(i.qty)||0)*(Number(i.price)||0)},0)}
+function total(o){return sub(o)+(Number(o.fee)||0)}
+function zname(o){var z=S.zones.filter(function(z){return z.id===o.zoneId})[0];return z?z.name:"—"}
+function lines(o){return o.items.map(function(i){return "- "+i.qty+" × "+i.name+" ("+ar(i.qty*i.price)+")"}).join("\n")}
+function save(){store.set("orders",O);store.set("settings",S)}
+function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
+function waNum(tel){var d=String(tel||"").replace(/\D/g,"");if(d.indexOf("261")===0)return d;if(d.charAt(0)==="0")d=d.slice(1);return d?"261"+d:""}
+function arm(btn){if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.dataset.old;return true}btn.dataset.old=btn.textContent;btn.dataset.armed="1";btn.textContent=t("tapAgain");setTimeout(function(){if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.dataset.old}},3500);return false}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+function applyLang(){
+  document.querySelectorAll("[data-t]").forEach(function(el){el.textContent=t(el.getAttribute("data-t"))});
+  $("q").placeholder=t("search");$("langBtn").textContent=S.lang==="fr"?"MG":"FR";
+  document.documentElement.lang=S.lang==="fr"?"fr":"mg";
+  $("shopName").textContent=S.shop||"Varotra";$("hdrSub").textContent="Varotra · "+t("nOrders").toLowerCase();
+}
+function show(v){
+  view=v;["list","form","report","set","fu","inv"].forEach(function(x){$("v-"+x).hidden=x!==(v==="new"?"form":v)});
+  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-v")===v||(v==="form"&&b.getAttribute("data-v")==="list"))});
+  if(v==="list")renderList();if(v==="report")renderReport();if(v==="set")renderSet();if(v==="fu")renderFu();badge();
+  window.scrollTo(0,0);
+}
+
+/* ---------- LISTE ---------- */
+function renderList(){
+  var c=$("stChips"),h='<button class="chip'+(filt==="all"?" on":"")+'" data-f="all">'+t("all")+'</button>';
+  ST.forEach(function(s){var n=O.filter(function(o){return o.date===$("listDate").value&&o.status===s}).length;h+='<button class="chip'+(filt===s?" on":"")+'" data-f="'+s+'">'+t("s_"+s)+(n?" · "+n:"")+'</button>'});
+  c.innerHTML=h;
+  var q=$("q").value.trim().toLowerCase(),d=$("listDate").value;
+  var list=O.filter(function(o){return o.date===d&&(filt==="all"||o.status===filt)&&(!q||(o.client+" "+o.tel).toLowerCase().indexOf(q)>=0)})
+   .sort(function(a,b){return b.createdAt-a.createdAt});
+  if(!list.length){$("orders").innerHTML='<div class="empty"><b>'+t("empty")+'</b><br>'+t("emptyHint")+'</div>';return}
+  $("orders").innerHTML=list.map(function(o){
+    var i=ST.indexOf(o.status),nx=(i>=0&&i<3)?ST[i+1]:null;
+    return '<div class="card"><div class="o-top" data-edit="'+o.id+'"><div class="grow"><div class="o-name">'+esc(o.client)+'</div>'+
+    '<div class="o-sub">'+esc(o.tel)+' · '+esc(zname(o))+(o.livreur?' · '+esc(o.livreur):'')+'</div>'+
+    '<div class="o-sub">'+esc(o.items.map(function(x){return x.qty+"× "+x.name}).join(", "))+'</div>'+(o.note?'<div class="o-sub">📍 '+esc(o.note)+'</div>':'')+(o.src?'<div class="o-sub" style="color:var(--ok);font-weight:700">'+t("pasteOk")+'</div>':'')+'</div>'+
+    '<div><div class="o-tot">'+ar(total(o))+'</div><div style="text-align:right;margin-top:4px"><span class="st st-'+o.status+'">'+t("s_"+o.status)+'</span></div>'+
+    (o.status==="cancel"?'':'<div class="pay '+(o.paid?"y":"n")+'" style="text-align:right;margin-top:4px">'+t("p_"+o.pay)+' · '+(o.paid?t("paid"):t("unpaid"))+'</div>')+'</div></div>'+
+    '<div class="o-act">'+(nx?'<button class="btn sm" data-next="'+o.id+'">'+t("next_"+nx)+'</button>':'')+
+    (!o.paid&&o.status!=="cancel"?'<button class="btn sec sm" data-paid="'+o.id+'">'+t("markPaid")+'</button>':'')+
+    (o.status!=="cancel"?'<button class="btn sec sm" data-inv="'+o.id+'">'+t("invoice")+'</button>':'')+
+    (waNum(o.tel)?'<a class="btn wa sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+waNum(o.tel)+'?text='+encodeURIComponent(T[S.lang].msg(o,S))+'">'+t("wa")+'</a>':'')+'</div></div>';
+  }).join("");
+}
+function byId(id){return O.filter(function(o){return o.id===id})[0]}
+function advance(o){var i=ST.indexOf(o.status);if(i<0||i>=3)return;o.status=ST[i+1];if(o.status==="done"){if(o.pay==="cash")o.paid=true;if(!o.deliveredAt)o.deliveredAt=Date.now()}save()}
+
+/* ---------- FORMULAIRE ---------- */
+function openForm(id){
+  editId=id||null;var o=id?byId(id):null;
+  draft=o?JSON.parse(JSON.stringify(o)):{client:"",tel:"",zoneId:(S.zones[0]||{}).id||"",items:[{name:"",qty:1,price:""}],livreur:"",pay:"cash",ref:"",paid:false,status:"new"};
+  $("fClient").value=draft.client;$("fTel").value=draft.tel;$("fRef").value=draft.ref||"";$("fPaid").checked=!!draft.paid;
+  $("fZone").innerHTML=S.zones.map(function(z){return '<option value="'+z.id+'">'+esc(z.name)+' — '+ar(z.fee)+'</option>'}).join("");$("fZone").value=draft.zoneId;
+  $("fLiv").innerHTML='<option value="">'+t("none")+'</option>'+S.livreurs.map(function(l){return '<option>'+esc(l)+'</option>'}).join("");$("fLiv").value=draft.livreur||"";
+  $("fStatus").innerHTML=ST.map(function(s){return '<option value="'+s+'">'+t("s_"+s)+'</option>'}).join("");$("fStatus").value=draft.status;
+  $("fPay").innerHTML=PAYS.map(function(p){return '<label><input type="radio" name="pay" value="'+p+'"'+(draft.pay===p?" checked":"")+'><span>'+t("p_"+p)+'</span></label>'}).join("");
+  $("delBtn").hidden=!editId;renderItems();calc();show("form");
+}
+function renderItems(){
+  $("fItems").innerHTML=draft.items.map(function(i,k){return '<div class="it"><input data-i="'+k+'" data-k="name" placeholder="'+t("itemName")+'" value="'+esc(i.name)+'">'+
+  '<input data-i="'+k+'" data-k="qty" type="number" min="1" inputmode="numeric" placeholder="'+t("qty")+'" value="'+esc(i.qty)+'">'+
+  '<input data-i="'+k+'" data-k="price" type="number" min="0" inputmode="numeric" placeholder="'+t("price")+'" value="'+esc(i.price)+'">'+
+  '<button class="x" data-rm="'+k+'">×</button></div>'}).join("");
+}
+function zoneFee(id){var z=S.zones.filter(function(z){return z.id===id})[0];return z?Number(z.fee)||0:0}
+function calc(){
+  draft.zoneId=$("fZone").value;draft.fee=zoneFee(draft.zoneId);
+  var p=document.querySelector('input[name=pay]:checked');draft.pay=p?p.value:"cash";
+  $("refWrap").hidden=draft.pay==="cash";
+  $("sSub").textContent=ar(sub(draft));$("sFee").textContent=ar(draft.fee);$("sTot").textContent=ar(total(draft));
+}
+function saveForm(){
+  calc();draft.client=$("fClient").value.trim();draft.tel=$("fTel").value.trim();draft.ref=draft.pay==="cash"?"":$("fRef").value.trim();
+  draft.livreur=$("fLiv").value;draft.status=$("fStatus").value;draft.paid=$("fPaid").checked;
+  draft.items=draft.items.filter(function(i){return String(i.name).trim()}).map(function(i){return{name:String(i.name).trim(),qty:Math.max(1,Number(i.qty)||1),price:Math.max(0,Number(i.price)||0)}});
+  if(!draft.client||!draft.items.length){if(!draft.items.length)draft.items=[{name:"",qty:1,price:""}];toast(t("needClient"));return}
+  if(draft.status==="done"){if(draft.pay==="cash")draft.paid=true;if(!draft.deliveredAt)draft.deliveredAt=Date.now()}
+  if(editId){var o=byId(editId);Object.assign(o,draft)}else{draft.id=uid();draft.createdAt=Date.now();draft.date=$("listDate").value||today();O.push(draft)}
+  save();toast(t("saved"));show("list");
+}
+
+/* ---------- BILAN ---------- */
+function computeReport(d){
+  var day=O.filter(function(o){return o.date===d}),act=day.filter(function(o){return o.status!=="cancel"});
+  var r={orders:act.length,cancel:day.length-act.length,sales:0,paid:0,fees:0,liv:{},mm:[],top:{}};
+  act.forEach(function(o){var tt=total(o);r.sales+=tt;r.fees+=Number(o.fee)||0;if(o.paid)r.paid+=tt;
+    o.items.forEach(function(i){r.top[i.name]=(r.top[i.name]||0)+i.qty});
+    if(o.pay!=="cash")r.mm.push(o);
+    var L=o.livreur||t("none");var x=r.liv[L]||(r.liv[L]={done:0,ship:0,ret:0});
+    if(o.status==="done"){x.done++;if(o.pay==="cash")x.ret+=S.keepFee?sub(o):tt}else if(o.status==="ship")x.ship++;
+  });
+  r.left=r.sales-r.paid;return r;
+}
+function renderReport(){
+  var r=computeReport($("repDate").value);
+  function k(l,v){return '<div class="kpi"><span>'+l+'</span><b>'+v+'</b></div>'}
+  $("kpis").innerHTML=k(t("k_orders"),r.orders+(r.cancel?' <small style="font-size:12px;color:var(--bad)">+'+r.cancel+' '+t("k_cancel").toLowerCase()+'</small>':''))+k(t("k_sales"),ar(r.sales))+k(t("k_paid"),ar(r.paid))+k(t("k_left"),ar(r.left));
+  var L=Object.keys(r.liv).filter(function(n){return r.liv[n].done||r.liv[n].ship});
+  $("byLiv").innerHTML=L.length?L.map(function(n){var x=r.liv[n];return '<div class="card row"><div class="grow"><b>'+esc(n)+'</b><div class="o-sub">'+x.done+' '+t("delivered")+(x.ship?' · '+x.ship+' '+t("inProgress"):'')+'</div></div><div class="o-tot">'+t("toReturn")+'<br>'+ar(x.ret)+'</div></div>'}).join(""):'<div class="card o-sub">'+t("nothing")+'</div>';
+  $("mmList").innerHTML=r.mm.length?r.mm.map(function(o){return '<div class="card row"><div class="grow"><b>'+esc(o.client)+'</b><div class="o-sub">'+t("p_"+o.pay)+' · '+(o.ref?esc(o.ref):'<span style="color:var(--bad);font-weight:700">'+t("noRef")+'</span>')+'</div></div><div><div class="o-tot">'+ar(total(o))+'</div><div class="pay '+(o.paid?"y":"n")+'" style="text-align:right">'+(o.paid?t("paid"):t("unpaid"))+'</div></div></div>'}).join(""):'<div class="card o-sub">'+t("nothing")+'</div>';
+  var tp=Object.keys(r.top).sort(function(a,b){return r.top[b]-r.top[a]}).slice(0,5);
+  $("topList").innerHTML=tp.length?'<div class="card">'+tp.map(function(n){return '<div class="sum"><span>'+esc(n)+'</span><b>'+r.top[n]+'</b></div>'}).join("")+'</div>':'<div class="card o-sub">'+t("nothing")+'</div>';
+}
+
+/* ---------- RÉGLAGES ---------- */
+function renderSet(){
+  $("sWa").value=S.waShop||"";$("sProd").value=(S.products||[]).map(function(x){return x.name+" ; "+x.price}).join("\n");setTimeout(refreshLink,0);
+  $("sAddr").value=S.addr||"";$("sTel").value=S.tel||"";$("sNif").value=S.nif||"";$("sStat").value=S.stat||"";$("sFoot").value=S.foot||"";
+  $("sShop").value=S.shop;$("sLiv").value=S.livreurs.join(", ");$("sKeep").checked=!!S.keepFee;
+  $("zones").innerHTML=S.zones.map(function(z,k){return '<div class="zrow"><input data-z="'+k+'" data-k="name" value="'+esc(z.name)+'"><input data-z="'+k+'" data-k="fee" type="number" inputmode="numeric" value="'+esc(z.fee)+'"><button class="x" data-zrm="'+k+'">×</button></div>'}).join("");
+}
+function readZones(){document.querySelectorAll("#zones input").forEach(function(i){var z=S.zones[i.getAttribute("data-z")];if(z)z[i.getAttribute("data-k")]=i.getAttribute("data-k")==="fee"?Math.max(0,Number(i.value)||0):i.value})}
+function saveSet(){readZones();S.zones=S.zones.filter(function(z){return String(z.name).trim()});S.shop=$("sShop").value.trim()||"Ma boutique";
+  S.livreurs=$("sLiv").value.split(",").map(function(x){return x.trim()}).filter(Boolean);S.keepFee=$("sKeep").checked;S.addr=$("sAddr").value.trim();S.tel=$("sTel").value.trim();S.nif=$("sNif").value.trim();S.stat=$("sStat").value.trim();S.foot=$("sFoot").value.trim();save();applyLang();toast(t("saved"))}
+
+function demo(){
+  var d=$("listDate").value||today(),n=Date.now();
+  S.shop="Boutique Tsiky";S.livreurs=["Rado","Fidy"];S.waShop="034 00 000 00";S.addr="Analakely, Antananarivo";S.tel="034 00 000 00";S.foot="Échange possible sous 3 jours avec le ticket. Misaotra !";S.products=[{name:"Robe pagne",price:35000},{name:"Ensemble wax",price:45000},{name:"Foulard",price:8000},{name:"Sac tressé",price:25000}];S.keepFee=true;S.zones=JSON.parse(JSON.stringify(DEF.zones));
+  function mk(m,c,tel,z,items,liv,pay,ref,paid,st){return{id:uid()+m,createdAt:n-m*60000,date:d,client:c,tel:tel,zoneId:z,fee:zoneFee(z),items:items,livreur:liv,pay:pay,ref:ref,paid:paid,status:st}}
+  O=O.filter(function(o){return o.date!==d}).concat([
+    mk(90,"Hanitra","034 12 345 67","z1",[{name:"Robe pagne",qty:1,price:35000}],"Rado","cash","",true,"done"),
+    mk(80,"Mialy","033 45 678 90","z2",[{name:"Ensemble wax",qty:1,price:45000},{name:"Foulard",qty:2,price:8000}],"Rado","mvola","MP261128.1042.B12345",true,"done"),
+    mk(70,"Tiana","032 98 765 43","z3",[{name:"Robe pagne",qty:2,price:35000}],"Fidy","cash","",true,"done"),
+    mk(60,"Fara","034 55 111 22","z1",[{name:"Sac tressé",qty:1,price:25000}],"Fidy","orange","",false,"ship"),
+    mk(45,"Volana","038 22 333 44","z4",[{name:"Ensemble wax",qty:1,price:45000}],"","mvola","MP261128.1530.C67890",false,"conf"),
+    mk(30,"Nirina","034 77 888 99","z2",[{name:"Foulard",qty:3,price:8000}],"","cash","",false,"new"),
+    mk(20,"Lova","033 10 203 04","z3",[{name:"Robe pagne",qty:1,price:35000}],"Rado","cash","",false,"cancel")
+  ]);
+  O=O.filter(function(o){return String(o.id).indexOf("demo-")!==0});
+  function past(id,days,c,tel,items){var dt=new Date(n-days*864e5);dt.setMinutes(dt.getMinutes()-dt.getTimezoneOffset());var o=mk(0,c,tel,"z2",items,"Rado","mvola","MP-DEMO",true,"done");o.id=id;o.date=dt.toISOString().slice(0,10);o.createdAt=n-days*864e5;o.deliveredAt=n-days*864e5;return o}
+  O.push(past("demo-a",3,"Soa","034 66 777 88",[{name:"Ensemble wax",qty:1,price:45000}]),past("demo-b",32,"Ravo","032 44 555 66",[{name:"Robe pagne",qty:2,price:35000}]));save();applyLang();toast(t("saved"));show("list");
+}
+
+/* ---------- LIEN DE COMMANDE ---------- */
+function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function b64d(x){x=x.replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";return JSON.parse(decodeURIComponent(escape(atob(x))))}
+function readProducts(){return $("sProd").value.split("\n").map(function(l){var m=l.split(/[;:]/);var pr=Number(String(m[1]||"").replace(/\D/g,""));return{name:String(m[0]||"").trim(),price:pr}}).filter(function(x){return x.name&&x.price>0})}
+function buildLink(){
+  S.waShop=$("sWa").value.trim();S.products=readProducts();save();
+  var w=waNum(S.waShop);if(!w||!S.products.length)return "";
+  var d={s:S.shop,w:w,l:S.lang,z:S.zones.map(function(z){return[z.name,Number(z.fee)||0]}),p:S.products.map(function(x){return[x.name,x.price]})};
+  return new URL("commande.html",location.href).href.split("#")[0]+"#"+b64e(d);
+}
+function refreshLink(){var l=buildLink();$("linkOut").value=l;if(l)$("linkTest").href=l;else $("linkTest").removeAttribute("href");return l}
+function importText(txt){
+  var m=String(txt).match(/#VR1:([A-Za-z0-9_-]+)/);if(!m)return "bad";
+  if(O.some(function(o){return o.src===m[1]}))return "dup";
+  var d;try{d=b64d(m[1])}catch(e){return "bad"}
+  if(!d||!d.c||!Array.isArray(d.i)||!d.i.length)return "bad";
+  var z=S.zones.filter(function(z){return z.name===d.z})[0]||S.zones[0]||{id:"",fee:0};
+  var o={id:uid(),createdAt:Date.now(),date:$("listDate").value||today(),src:m[1],client:String(d.c).slice(0,80),tel:String(d.t||"").slice(0,30),zoneId:z.id,fee:Number(z.fee)||0,
+    items:d.i.map(function(x){return{name:String(x[0]).slice(0,80),qty:Math.max(1,Number(x[1])||1),price:Math.max(0,Number(x[2])||0)}}),
+    livreur:"",pay:PAYS.indexOf(d.p)>=0?d.p:"cash",ref:"",paid:false,status:"new",note:String(d.a||"").slice(0,120)};
+  O.push(o);save();return "ok";
+}
+
+/* ---------- FACTURE ---------- */
+var U=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"],TN=["","","vingt","trente","quarante","cinquante","soixante"];
+function w100(n){if(n<20)return U[n];var d=Math.floor(n/10),r=n%10;
+  if(d===7)return r===1?"soixante et onze":"soixante-"+U[10+r];
+  if(d===9)return "quatre-vingt-"+U[10+r];
+  if(d===8)return r===0?"quatre-vingts":"quatre-vingt-"+U[r];
+  return TN[d]+(r===0?"":r===1?" et un":"-"+U[r])}
+function w1000(n,fin){var h=Math.floor(n/100),r=n%100,o="";
+  if(h)o=(h>1?U[h]+" ":"")+"cent"+(h>1&&r===0&&fin?"s":"");
+  if(r)o+=(o?" ":"")+(r===80&&!fin?"quatre-vingt":w100(r));return o}
+function enLettres(n){n=Math.floor(Math.abs(Number(n)||0));if(!n)return "zéro";var o=[],g=Math.floor(n/1e9),m=Math.floor(n/1e6)%1000,k=Math.floor(n/1000)%1000,r=n%1000;
+  if(g)o.push(g===1?"un milliard":w1000(g,true)+" milliards");
+  if(m)o.push(m===1?"un million":w1000(m,true)+" millions");
+  if(k)o.push(k===1?"mille":w1000(k,false)+" mille");
+  if(r)o.push(w1000(r,true));return o.join(" ")}
+var curInv=null;
+function invNo(o){if(!o.inv){var y=new Date().getFullYear();S.invSeq=S.invSeq||{};S.invSeq[y]=(S.invSeq[y]||0)+1;o.inv="FAC-"+y+"-"+String(S.invSeq[y]).padStart(4,"0");o.invDate=today();save()}return o.inv}
+function fdate(d){var p=String(d||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d}
+var PAYFR={cash:"Espèces",mvola:"MVola",orange:"Orange Money",airtel:"Airtel Money"};
+function invoiceHTML(o){
+  var tt=total(o);
+  return '<div class="ih"><div><div class="shop">'+esc(S.shop)+'</div>'+(S.addr?'<div class="mut">'+esc(S.addr)+'</div>':'')+(S.tel?'<div class="mut">Tél : '+esc(S.tel)+'</div>':'')+
+  (S.nif||S.stat?'<div class="mut">'+(S.nif?'NIF : '+esc(S.nif):'')+(S.nif&&S.stat?' · ':'')+(S.stat?'STAT : '+esc(S.stat):'')+'</div>':'')+'</div>'+
+  '<div><div class="ttl">FACTURE</div><div class="n">N° <b>'+esc(o.inv)+'</b></div><div class="n">Date : '+fdate(o.invDate)+'</div><div class="n mut">Commande du '+fdate(o.date)+'</div></div></div>'+
+  '<div class="blk"><div class="mut" style="font-size:11px;text-transform:uppercase;font-weight:700">Facturé à</div><b>'+esc(o.client)+'</b>'+(o.tel?'<div>Tél : '+esc(o.tel)+'</div>':'')+'<div>Livraison : '+esc(zname(o))+(o.note?' — '+esc(o.note):'')+'</div></div>'+
+  '<table><thead><tr><th>Désignation</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Montant</th></tr></thead><tbody>'+
+  o.items.map(function(i){return '<tr><td>'+esc(i.name)+'</td><td class="n">'+i.qty+'</td><td class="n">'+ar(i.price)+'</td><td class="n">'+ar(i.qty*i.price)+'</td></tr>'}).join("")+
+  (Number(o.fee)?'<tr><td>Frais de livraison ('+esc(zname(o))+')</td><td class="n">1</td><td class="n">'+ar(o.fee)+'</td><td class="n">'+ar(o.fee)+'</td></tr>':'')+
+  '<tr class="tot"><td colspan="3">TOTAL</td><td class="n">'+ar(tt)+'</td></tr></tbody></table>'+
+  '<div class="words">Arrêtée la présente facture à la somme de : <b>'+enLettres(tt)+' ariary</b> ('+ar(tt)+').</div>'+
+  '<div class="blk">Mode de paiement : <b>'+PAYFR[o.pay]+'</b>'+(o.ref?' — Réf. '+esc(o.ref):'')+'<br><span class="stamp">'+(o.paid?'PAYÉE':'À RÉGLER')+'</span></div>'+
+  '<div class="foot">'+esc(S.foot||"Merci de votre confiance.")+'</div>';
+}
+function invoiceText(o){return "Facture "+o.inv+" — "+S.shop+"\nDate : "+fdate(o.invDate)+"\nClient : "+o.client+"\n"+lines(o)+"\nLivraison : "+ar(o.fee)+"\nTOTAL : "+ar(total(o))+" ("+enLettres(total(o))+" ariary)\nPaiement : "+PAYFR[o.pay]+(o.paid?" — payée":" — à régler")+"\n"+(S.foot||"Merci de votre confiance.")}
+function openInvoice(id){var o=byId(id);if(!o)return;curInv=o;invNo(o);$("invSheet").innerHTML=invoiceHTML(o);
+  var w=waNum(o.tel);if(w){$("invWa").hidden=false;$("invWa").href="https://wa.me/"+w+"?text="+encodeURIComponent(invoiceText(o))}else $("invWa").hidden=true;show("inv")}
+
+/* ---------- RELANCES ---------- */
+function dueFu(){
+  var now=Date.now(),out=[];
+  O.forEach(function(o){if(o.status!=="done"||!o.deliveredAt)return;var days=Math.floor((now-o.deliveredAt)/864e5);var fu=o.fu||{};
+    if(days>=30&&!fu.re)out.push({k:"re",o:o,days:days});else if(days>=2&&!fu.sat)out.push({k:"sat",o:o,days:days});});
+  return out.sort(function(a,b){return b.days-a.days});
+}
+function badge(){var n=dueFu().length;$("fuNav").textContent=t("nFu")+(n?" · "+n:"")}
+function renderFu(){
+  var L=dueFu();
+  $("fuList").innerHTML=L.length?L.map(function(x){var o=x.o,w=waNum(o.tel);
+    return '<div class="card"><div class="o-top"><div class="grow"><div class="o-name">'+esc(o.client)+'</div><div class="o-sub">'+x.days+' '+t("fuDays")+' · '+esc(o.items.map(function(i){return i.name}).join(", "))+'</div></div><span class="st '+(x.k==="sat"?"st-conf":"st-ship")+'">'+t(x.k==="sat"?"fuSat":"fuRe")+'</span></div>'+
+    '<div class="o-act">'+(w?'<a class="btn wa sm" style="text-decoration:none" target="_blank" rel="noopener" data-fu="'+o.id+'" data-k="'+x.k+'" href="https://wa.me/'+w+'?text='+encodeURIComponent(T[S.lang].fuMsg(x.k,o,S))+'">'+t("wa")+'</a>':'')+
+    '<button class="btn sec sm" data-fu="'+o.id+'" data-k="'+x.k+'">'+t("fuSkip")+'</button></div></div>'}).join(""):'<div class="empty">'+t("fuNone")+'</div>';
+}
+
+/* ---------- ÉVÉNEMENTS ---------- */
+$("invPrint").addEventListener("click",function(){try{window.print()}catch(e){}});
+$("invBack").addEventListener("click",function(){show("list")});
+$("fuList").addEventListener("click",function(e){var b=e.target.closest("[data-fu]");if(!b)return;var o=byId(b.getAttribute("data-fu"));o.fu=o.fu||{};o.fu[b.getAttribute("data-k")]=true;if(b.getAttribute("data-k")==="re")o.fu.sat=true;save();setTimeout(function(){renderFu();badge()},50)});
+$("pasteBtn").addEventListener("click",function(){$("pasteBox").hidden=false;$("pasteBtn").hidden=true;$("pasteTxt").focus()});
+$("pasteX").addEventListener("click",function(){$("pasteBox").hidden=true;$("pasteBtn").hidden=false;$("pasteTxt").value=""});
+$("pasteGo").addEventListener("click",function(){var r=importText($("pasteTxt").value);toast(t(r==="ok"?"pasteOk":r==="dup"?"pasteDup":"pasteBad"));if(r==="ok"){$("pasteTxt").value="";$("pasteBox").hidden=true;$("pasteBtn").hidden=false;filt="all";renderList()}});
+$("linkCopy").addEventListener("click",function(){var l=refreshLink();if(!l){toast(t("linkNeed"));return}$("linkOut").select();try{navigator.clipboard.writeText(l).then(function(){toast(t("linkCopied"))},function(){toast(t("linkCopied"))})}catch(x){toast(t("linkCopied"))}});
+$("sWa").addEventListener("change",refreshLink);$("sProd").addEventListener("change",refreshLink);
+document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var v=b.getAttribute("data-v");if(v==="new")openForm(null);else show(v)});
+$("stChips").addEventListener("click",function(e){var b=e.target.closest("[data-f]");if(b){filt=b.getAttribute("data-f");renderList()}});
+$("q").addEventListener("input",renderList);$("listDate").addEventListener("change",renderList);$("repDate").addEventListener("change",renderReport);
+$("orders").addEventListener("click",function(e){var b;
+  if(b=e.target.closest("[data-next]")){advance(byId(b.getAttribute("data-next")));renderList();return}
+  if(b=e.target.closest("[data-inv]")){openInvoice(b.getAttribute("data-inv"));return}
+  if(b=e.target.closest("[data-paid]")){byId(b.getAttribute("data-paid")).paid=true;save();renderList();return}
+  if(b=e.target.closest("[data-edit]"))openForm(b.getAttribute("data-edit"));
+});
+$("fItems").addEventListener("input",function(e){var i=e.target;if(i.hasAttribute("data-i")){draft.items[i.getAttribute("data-i")][i.getAttribute("data-k")]=i.value;calc()}});
+$("fItems").addEventListener("click",function(e){var b=e.target.closest("[data-rm]");if(b){draft.items.splice(+b.getAttribute("data-rm"),1);if(!draft.items.length)draft.items.push({name:"",qty:1,price:""});renderItems();calc()}});
+$("addItem").addEventListener("click",function(){draft.items.push({name:"",qty:1,price:""});renderItems()});
+$("fZone").addEventListener("change",calc);$("fPay").addEventListener("change",calc);
+$("saveBtn").addEventListener("click",saveForm);$("cancelBtn").addEventListener("click",function(){show("list")});
+$("delBtn").addEventListener("click",function(){if(!arm(this))return;O=O.filter(function(o){return o.id!==editId});save();toast(t("deleted"));show("list")});
+$("zones").addEventListener("click",function(e){var b=e.target.closest("[data-zrm]");if(b){readZones();S.zones.splice(+b.getAttribute("data-zrm"),1);renderSet()}});
+$("addZone").addEventListener("click",function(){readZones();S.zones.push({id:"z"+uid(),name:"",fee:0});renderSet()});
+$("saveSet").addEventListener("click",saveSet);
+$("demoBtn").addEventListener("click",function(){if(O.length&&!arm(this))return;demo()});
+$("expBtn").addEventListener("click",function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({settings:S,orders:O},null,1)],{type:"application/json"}));a.download="varotra-"+today()+".json";a.click()});
+$("impBtn").addEventListener("click",function(){$("impFile").click()});
+$("impFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result);if(!Array.isArray(j.orders)||!j.settings)throw 0;S=j.settings;O=j.orders;save();applyLang();toast(t("imported"));show("list")}catch(x){toast(t("badFile"))}};rd.readAsText(f)});
+$("langBtn").addEventListener("click",function(){S.lang=S.lang==="fr"?"mg":"fr";save();applyLang();if(view==="form")openForm(editId);else show(view)});
+$("themeBtn").addEventListener("click",function(){var d=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",d);store.set("theme",d)});
+
+document.documentElement.setAttribute("data-theme",store.get("theme","light"));
+$("listDate").value=today();$("repDate").value=today();
+applyLang();show("list");
+window.__varotra={enLettres:enLettres,openInvoice:openInvoice,importText:importText,dueFu:dueFu,buildLink:buildLink,b64e:b64e,computeReport:computeReport,total:total,waNum:waNum,msg:function(o){return T[S.lang].msg(o,S)},get O(){return O},get S(){return S}};
+if(location.protocol==="https:"&&window.top===window&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+})();
+</script>
+</body>
+</html>

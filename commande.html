@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passer commande</title>
+<meta name="theme-color" content="#b5652b">
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--ink:#2b2118;--muted:#7a6a5a;--line:#e6dccf;--acc:#b5652b;--chip:#efe6da;--wa:#1f9e55}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1612;--card:#26201b;--ink:#f3ebe1;--muted:#b3a393;--line:#3a3129;--acc:#e08a4a;--chip:#332a22}}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px 14px 110px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header h1{flex:1;margin:0;font-size:22px;line-height:1.15}
+header small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.ib{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 11px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.p{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.p:last-child{border-bottom:0}
+.p .n{flex:1;min-width:0}.p .n b{display:block}.p .n span{color:var(--muted);font-size:14px;white-space:nowrap}
+.q{display:flex;align-items:center;gap:6px}
+.q button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:20px;font-weight:800}
+.q output{min-width:22px;text-align:center;font-weight:800}
+label{display:block;font-size:13px;color:var(--muted);font-weight:700;margin:10px 0 4px}
+input,select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:11px;font-size:16px;font-family:inherit}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar div{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.tot{flex:1;font-weight:800;font-size:18px;white-space:nowrap}.tot small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.send{border:0;border-radius:12px;background:var(--wa);color:#fff;font-weight:800;font-size:15px;padding:13px 16px;text-decoration:none;white-space:nowrap}
+.send.off{opacity:.45;pointer-events:none}
+.err{text-align:center;color:var(--muted);padding:40px 10px}
+.note{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <header><h1><span id="shop"></span><small id="sub"></small></h1><button class="ib" id="lang">MG</button></header>
+  <div id="bad" class="err" hidden></div>
+  <div id="ok" hidden>
+    <div class="card" id="prods"></div>
+    <div class="card">
+      <label for="nm" data-t="name"></label><input id="nm" autocomplete="name">
+      <label for="tl" data-t="tel"></label><input id="tl" type="tel" inputmode="tel" placeholder="034 00 000 00">
+      <label for="zn" data-t="zone"></label><select id="zn"></select>
+      <label for="py" data-t="pay"></label><select id="py"></select>
+      <label for="ad" data-t="addr"></label><input id="ad">
+    </div>
+    <p class="note" data-t="how"></p>
+  </div>
+</main>
+<div class="bar" id="bar" hidden><div><div class="tot"><small data-t="total"></small><span id="tot">0 Ar</span></div><a class="send off" id="send" target="_blank" rel="noopener" data-t="send"></a></div></div>
+<script>
+{
+const T={fr:{sub:"Commande en ligne",name:"Votre nom",tel:"Votre numéro",zone:"Zone de livraison",pay:"Paiement",addr:"Quartier / repère (facultatif)",total:"Total avec livraison",send:"Commander",
+how:"Le bouton Commander ouvre WhatsApp avec votre commande déjà écrite : il ne reste qu'à appuyer sur Envoyer. La boutique vous confirme ensuite.",
+bad:"Ce lien de commande est incomplet. Demandez un nouveau lien à la boutique.",cash:"Espèces à la livraison",mvola:"MVola",orange:"Orange Money",airtel:"Airtel Money",
+hello:"Bonjour",want:"je souhaite commander",nameL:"Nom",telL:"Tél",zoneL:"Zone",addrL:"Repère",payL:"Paiement",totL:"Total estimé",code:"Code commande (ne pas modifier)"},
+mg:{sub:"Kaomandy an-tserasera",name:"Ny anaranao",tel:"Ny findainao",zone:"Faritra fandefasana",pay:"Fandoavana",addr:"Fokontany / marika (tsy voatery)",total:"Totaliny miaraka amin'ny fandefasana",send:"Hanafatra",
+how:"Manokatra WhatsApp ny bokotra Hanafatra ary efa voasoratra ny kaomandinao : tsindrio fotsiny ny Alefa. Hamafisin'ny fivarotana avy eo.",
+bad:"Tsy feno ity rohy ity. Mangataha rohy vaovao amin'ny fivarotana.",cash:"Vola an-tanana",mvola:"MVola",orange:"Orange Money",airtel:"Airtel Money",
+hello:"Salama",want:"te hanafatra aho",nameL:"Anarana",telL:"Finday",zoneL:"Faritra",addrL:"Marika",payL:"Fandoavana",totL:"Totaliny",code:"Kaody kaomandy (aza ovaina)"}};
+const $=id=>document.getElementById(id);
+const ar=n=>String(Math.round(n||0)).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" Ar";
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dec=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))};
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+let D=null,L="fr",Q=[];
+try{D=dec(location.hash.slice(1));if(!D||!D.w||!Array.isArray(D.p)||!D.p.length||!Array.isArray(D.z))throw 0;L=D.l==="mg"?"mg":"fr"}catch(e){D=null}
+const t=k=>T[L][k];
+function txt(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$("lang").textContent=L==="fr"?"MG":"FR";document.documentElement.lang=L==="fr"?"fr":"mg"}
+function render(){
+  txt();
+  if(!D){$("bad").hidden=false;$("bad").textContent=t("bad");$("shop").textContent="Varotra";return}
+  $("ok").hidden=false;$("bar").hidden=false;$("shop").textContent=D.s;$("sub").textContent=t("sub");
+  if(Q.length!==D.p.length)Q=D.p.map(()=>0);
+  $("prods").innerHTML=D.p.map((p,i)=>`<div class="p"><div class="n"><b>${esc(p[0])}</b><span>${ar(p[1])}</span></div><div class="q"><button data-m="${i}" aria-label="moins">−</button><output>${Q[i]}</output><button data-p="${i}" aria-label="plus">+</button></div></div>`).join("");
+  const zv=$("zn").value;$("zn").innerHTML=D.z.map((z,i)=>`<option value="${i}">${esc(z[0])} — ${ar(z[1])}</option>`).join("");if(zv)$("zn").value=zv;
+  const pv=$("py").value;$("py").innerHTML=["cash","mvola","orange","airtel"].map(p=>`<option value="${p}">${t(p)}</option>`).join("");if(pv)$("py").value=pv;
+  upd();
+}
+function upd(){
+  if(!D)return;
+  const z=D.z[+$("zn").value]||["",0],items=D.p.map((p,i)=>[p[0],Q[i],p[1]]).filter(x=>x[1]>0);
+  const sub=items.reduce((a,x)=>a+x[1]*x[2],0),tot=sub+(items.length?Number(z[1])||0:0);
+  $("tot").textContent=ar(tot);
+  const nm=$("nm").value.trim(),tl=$("tl").value.trim(),ok=items.length&&nm&&tl.replace(/\D/g,"").length>=9;
+  const s=$("send");s.classList.toggle("off",!ok);
+  if(!ok){s.removeAttribute("href");return}
+  const code=enc({c:nm,t:tl,z:z[0],a:$("ad").value.trim(),p:$("py").value,i:items});
+  const msg=`${t("hello")} ${D.s}, ${t("want")} :\n`+items.map(x=>`- ${x[1]} × ${x[0]} (${ar(x[1]*x[2])})`).join("\n")+
+   `\n${t("nameL")} : ${nm}\n${t("telL")} : ${tl}\n${t("zoneL")} : ${z[0]}`+($("ad").value.trim()?`\n${t("addrL")} : ${$("ad").value.trim()}`:"")+
+   `\n${t("payL")} : ${t($("py").value)}\n${t("totL")} : ${ar(tot)}\n\n${t("code")} :\n#VR1:${code}`;
+  s.href="https://wa.me/"+D.w+"?text="+encodeURIComponent(msg);
+}
+$("prods").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+(b.dataset.p??b.dataset.m);Q[i]=Math.max(0,Math.min(99,Q[i]+(b.dataset.p!=null?1:-1)));render()});
+["nm","tl","ad"].forEach(id=>$(id).addEventListener("input",upd));["zn","py"].forEach(id=>$(id).addEventListener("change",upd));
+$("lang").addEventListener("click",()=>{L=L==="fr"?"mg":"fr";render()});
+render();
+}
+</script>
+</body>
+</html>
